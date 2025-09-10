@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Data Stewardship Dashboards</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Calibri:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-orange: #F7901D;
+            --text-black: #1C1C1C;
+            --text-dark-grey: #49494A;
+            --accent-blue: #18749C;
+            --accent-teal: #02C2A2;
+            --bg-main: #EAEAEA;
+            --bg-sidebar: #F5F5F5;
+            --bg-card: #FFFFFF;
+            --font-primary: 'Poppins', sans-serif;
+            --font-secondary: 'Calibri', sans-serif;
+        }
+        body {
+            font-family: var(--font-secondary);
+            background-color: var(--bg-main);
+            color: var(--text-dark-grey);
+        }
+        .font-poppins { font-family: var(--font-primary); }
+        .font-calibri { font-family: var(--font-secondary); }
+        .bg-primary-orange { background-color: var(--primary-orange); }
+        .text-primary-orange { color: var(--primary-orange); }
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+        }
+        .sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #ddd;
+        }
+        .main-content {
+            margin-left: 280px;
+        }
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        .nav-item:hover {
+            background-color: #E0E0E0;
+        }
+        .nav-item:hover .nav-text, .nav-item:hover .nav-icon {
+            color: var(--primary-orange);
+        }
+        .nav-item.active {
+            background-color: var(--primary-orange);
+        }
+        .nav-item.active .nav-text, .nav-item.active .nav-icon {
+            color: white;
+        }
+        .tab-button.active {
+             background-color: var(--primary-orange);
+             color: white;
+        }
+        .traffic-light {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .bg-green-500 { background-color: #22c55e; }
+        .bg-yellow-500 { background-color: #eab308; }
+        .bg-red-500 { background-color: #ef4444; }
+    </style>
+</head>
+<body class="bg-bg-main">
+
+    <!-- Header -->
+    <header class="bg-white h-16 fixed top-0 left-0 right-0 border-b border-gray-200 flex items-center justify-between px-6 z-10">
+        <div class="flex items-center">
+            <img src="https://generativeaisummit.in/assets/img/partner/Tiger%20Analytics.png" alt="Tiger Analytics Logo" class="h-8 w-auto">
+        </div>
+        <div class="h-8 w-8 bg-gray-200 rounded-full flex items-center justify-center">
+             <svg class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>
+        </div>
+    </header>
+
+    <div class="flex pt-16">
+        <!-- Sidebar -->
+        <nav class="sidebar pt-6">
+            <div class="px-5 mb-6">
+                <h3 class="font-poppins text-sm uppercase text-gray-500 tracking-wider mb-3">Global Filters</h3>
+                <div class="space-y-4">
+                    <select class="w-full p-2 border border-gray-300 rounded-md text-sm"><option>Filter by Brand</option></select>
+                    <select class="w-full p-2 border border-gray-300 rounded-md text-sm"><option>Select Region</option></select>
+                    <input type="text" placeholder="Date Range" class="w-full p-2 border border-gray-300 rounded-md text-sm"/>
+                </div>
+            </div>
+            <div class="flex-grow">
+                 <h3 class="font-poppins text-sm uppercase text-gray-500 tracking-wider mb-2 px-5">Menu</h3>
+                 <ul>
+                    <li>
+                        <div class="nav-item active font-poppins">
+                            <svg class="nav-icon h-[18px] w-[18px] mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>
+                            <span class="nav-text">Dashboards</span>
+                        </div>
+                    </li>
+                     <li>
+                        <div class="nav-item font-poppins">
+                             <svg class="nav-icon h-[18px] w-[18px] mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V7a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+                            <span class="nav-text">Reports</span>
+                        </div>
+                    </li>
+                 </ul>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content p-6 w-full">
+             <div class="max-w-7xl mx-auto">
+                 <div class="flex justify-between items-center mb-6">
+                    <h1 class="font-poppins text-3xl font-bold text-text-black">Stewardship Agent Orchestration Dashboard</h1>
+                     <button class="bg-primary-orange text-white font-poppins font-medium py-2 px-4 rounded-md flex items-center gap-2">
+                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                         Export
+                     </button>
+                </div>
+
+                <!-- Tabs -->
+                <div class="mb-6 border-b border-gray-300">
+                    <div class="flex space-x-4">
+                        <button id="tab-executive" class="tab-button font-poppins active py-2 px-4 text-sm font-medium">Executive View</button>
+                        <button id="tab-steward" class="tab-button font-poppins py-2 px-4 text-sm font-medium">Steward's Cockpit</button>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content -->
+                <div id="dashboard-executive" class="dashboard-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <div class="card text-center">
+                            <h3 class="font-poppins text-sm font-medium text-text-dark-grey uppercase">Total Hours Saved</h3>
+                            <p class="font-poppins text-4xl font-bold text-primary-orange mt-2">1,240</p>
+                            <p class="font-calibri text-xs text-gray-500 mt-1">vs. Manual Baseline</p>
+                        </div>
+                        <div class="card text-center">
+                            <h3 class="font-poppins text-sm font-medium text-text-dark-grey uppercase">Value of Effort Avoided</h3>
+                            <p class="font-poppins text-4xl font-bold text-primary-orange mt-2">$74,400</p>
+                            <p class="font-calibri text-xs text-gray-500 mt-1">Based on blended rate</p>
+                        </div>
+                        <div class="card text-center">
+                            <h3 class="font-poppins text-sm font-medium text-text-dark-grey uppercase">Avg. Automation Rate</h3>
+                            <p class="font-poppins text-4xl font-bold text-primary-orange mt-2">88.2%</p>
+                            <p class="font-calibri text-xs text-gray-500 mt-1">Resolved without human review</p>
+                        </div>
+                         <div class="card text-center">
+                            <h3 class="font-poppins text-sm font-medium text-text-dark-grey uppercase">Data Quality Lift</h3>
+                            <p class="font-poppins text-4xl font-bold text-primary-orange mt-2">+17%</p>
+                            <p class="font-calibri text-xs text-gray-500 mt-1">Improvement since launch</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="card lg:col-span-2">
+                            <h3 class="font-poppins font-semibold text-text-black mb-4">Agent Performance Leaderboard</h3>
+                            <div class="h-[300px]"><canvas id="agentPerformanceChart"></canvas></div>
+                        </div>
+                        <div class="flex flex-col gap-6">
+                            <div class="card">
+                                <h3 class="font-poppins font-semibold text-text-black mb-4">Agent Health Status</h3>
+                                <div class="space-y-3 font-calibri">
+                                    <div class="flex justify-between items-center"><span class="text-text-dark-grey">Match Resolution Agent</span><div class="flex items-center space-x-2"><span class="text-xs text-gray-500">Backlog: 12</span><div class="traffic-light bg-green-500" title="Active"></div></div></div>
+                                    <div class="flex justify-between items-center"><span class="text-text-dark-grey">DCR Processing Agent</span><div class="flex items-center space-x-2"><span class="text-xs text-gray-500">Backlog: 45</span><div class="traffic-light bg-yellow-500" title="Processing Delay"></div></div></div>
+                                    <div class="flex justify-between items-center"><span class="text-text-dark-grey">Pattern Discovery Agent</span><div class="flex items-center space-x-2"><span class="text-xs text-gray-500">Backlog: 0</span><div class="traffic-light bg-green-500" title="Active"></div></div></div>
+                                    <div class="flex justify-between items-center"><span class="text-text-dark-grey">SoP Management Agent</span><div class="flex items-center space-x-2"><span class="text-xs text-gray-500">Backlog: 1</span><div class="traffic-light bg-red-500" title="Error"></div></div></div>
+                                </div>
+                            </div>
+                            <div class="card text-center">
+                                <h3 class="font-poppins font-semibold text-text-black mb-4">Steward Acceptance Rate</h3>
+                                <div class="relative w-40 h-40 mx-auto"><canvas id="accuracyGauge"></canvas></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="dashboard-steward" class="dashboard-content hidden">
+                    <div class="card mb-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                            <div class="grid grid-cols-2 gap-4 text-center">
+                                 <div><h3 class="font-poppins text-sm font-medium text-text-dark-grey uppercase">Records in Batch</h3><p class="font-poppins text-3xl font-bold text-text-black mt-1">100</p></div>
+                                 <div><h3 class="font-poppins text-sm font-medium text-text-dark-grey uppercase">Est. Time Saved</h3><p class="font-poppins text-3xl font-bold text-primary-orange mt-1">3.5 Hours</p></div>
+                            </div>
+                            <div>
+                                <h3 class="font-poppins text-sm font-medium text-text-dark-grey uppercase text-left mb-2">Batch Confidence Distribution</h3>
+                                <div class="h-24"><canvas id="batchConfidenceChart"></canvas></div>
+                            </div>
+                        </div>
+                         <div class="mt-6 pt-4 border-t border-gray-200 flex flex-col sm:flex-row items-center justify-center gap-4">
+                            <p class="font-poppins text-text-dark-grey font-medium">Batch Actions:</p>
+                            <button class="font-poppins w-full sm:w-auto bg-primary-orange hover:opacity-90 text-white font-bold py-2 px-4 rounded-md transition">Accept >95% Confidence (72)</button>
+                            <button class="font-poppins w-full sm:w-auto bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-md transition">Review Remaining (28)</button>
+                        </div>
+                    </div>
+                    <div class="card">
+                         <h3 class="font-poppins font-semibold text-text-black mb-4">Record Review Queue</h3>
+                         <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left font-calibri text-text-dark-grey">
+                                <thead class="text-xs text-gray-500 uppercase bg-gray-100 font-poppins">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3">Input Record</th>
+                                        <th scope="col" class="px-6 py-3">Agent's Suggested Golden Record</th>
+                                        <th scope="col" class="px-6 py-3 text-center">Confidence</th>
+                                        <th scope="col" class="px-6 py-3 text-center">Rationale</th>
+                                        <th scope="col" class="px-6 py-3 text-center">Steward Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                        <td class="px-6 py-4"><strong>Name:</strong> Dr. Jonathon Smith<br><strong>NPI:</strong> 1234567890<br><strong>Address:</strong> 101 Park Ave, New York, NY</td>
+                                        <td class="px-6 py-4 text-green-700"><strong>Name:</strong> Dr. Jon Smith<br><strong>NPI:</strong> 1234567890<br><strong>Address:</strong> 101 Park Avenue, New York, NY</td>
+                                        <td class="px-6 py-4 text-center font-bold text-lg text-green-600 font-poppins">99%</td>
+                                        <td class="px-6 py-4 text-center"><a href="#" class="text-blue-600 hover:underline">View</a></td>
+                                        <td class="px-6 py-4 text-center">
+                                            <div class="flex justify-center gap-2"><button class="bg-primary-orange px-3 py-1 rounded text-white text-xs font-poppins">Approve</button><button class="bg-gray-500 px-3 py-1 rounded text-white text-xs font-poppins">Override</button></div>
+                                        </td>
+                                    </tr>
+                                   <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                        <td class="px-6 py-4"><strong>Name:</strong> Emily Carter MD<br><strong>Address:</strong> 45 Main St, Boston, MA</td>
+                                        <td class="px-6 py-4 text-green-700"><strong>Name:</strong> Dr. Emily Carter<br><strong>NPI:</strong> 9876543210 (Enriched)<br><strong>Address:</strong> 45 Main Street, Boston, MA</td>
+                                        <td class="px-6 py-4 text-center font-bold text-lg text-yellow-600 font-poppins">92%</td>
+                                        <td class="px-6 py-4 text-center"><a href="#" class="text-blue-600 hover:underline">View</a></td>
+                                        <td class="px-6 py-4 text-center">
+                                            <div class="flex justify-center gap-2"><button class="bg-primary-orange px-3 py-1 rounded text-white text-xs font-poppins">Approve</button><button class="bg-gray-500 px-3 py-1 rounded text-white text-xs font-poppins">Override</button></div>
+                                        </td>
+                                    </tr>
+                                    <tr class="border-b border-gray-200 hover:bg-gray-50">
+                                        <td class="px-6 py-4"><strong>Name:</strong> R. Martinez<br><strong>Specialty:</strong> Cardiology<br><strong>City:</strong> Chicago, IL</td>
+                                        <td class="px-6 py-4 text-red-700"><em>No high-confidence match found.<br>Possible Match: Dr. Robert Martinez (NPI: 555...)</em></td>
+                                        <td class="px-6 py-4 text-center font-bold text-lg text-red-600 font-poppins">45%</td>
+                                        <td class="px-6 py-4 text-center"><a href="#" class="text-blue-600 hover:underline">View</a></td>
+                                        <td class="px-6 py-4 text-center">
+                                            <div class="flex justify-center gap-2"><button class="bg-blue-600 px-3 py-1 rounded text-white text-xs font-poppins">Investigate</button><button class="bg-red-700 px-3 py-1 rounded text-white text-xs font-poppins">Reject</button></div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                         </div>
+                    </div>
+                </div>
+
+                <footer class="text-center mt-8 text-xs text-gray-500">
+                    Data last refreshed: 10 September 2025, 11:30 AM. Source: Project Symphony
+                </footer>
+             </div>
+        </main>
+    </div>
+
+    <script>
+        // Tab switching logic
+        const tabExecutive = document.getElementById('tab-executive');
+        const tabSteward = document.getElementById('tab-steward');
+        const dashboardExecutive = document.getElementById('dashboard-executive');
+        const dashboardSteward = document.getElementById('dashboard-steward');
+
+        tabExecutive.addEventListener('click', () => {
+            tabExecutive.classList.add('active');
+            tabSteward.classList.remove('active');
+            dashboardExecutive.classList.remove('hidden');
+            dashboardSteward.classList.add('hidden');
+        });
+
+        tabSteward.addEventListener('click', () => {
+            tabSteward.classList.add('active');
+            tabExecutive.classList.remove('active');
+            dashboardSteward.classList.remove('hidden');
+            dashboardExecutive.classList.add('hidden');
+        });
+
+        const chartTextColor = '#49494A';
+        const chartGridColor = '#DDDDDD';
+        const primaryOrange = '#F7901D';
+        const accentBlue = '#18749C';
+        const accentTeal = '#02C2A2';
+
+        // 1. Agent Performance Chart
+        const agentPerformanceCtx = document.getElementById('agentPerformanceChart').getContext('2d');
+        new Chart(agentPerformanceCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Match Resolution', 'DCR Processing', 'Pattern Discovery', 'SoP Management'],
+                datasets: [{
+                    label: 'Records Processed',
+                    data: [12500, 9800, 450, 120],
+                    backgroundColor: primaryOrange,
+                }, {
+                    label: '$ Value Saved',
+                    data: [42000, 29000, 3000, 400],
+                    backgroundColor: accentBlue,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { labels: { color: chartTextColor, font: { family: "'Calibri', sans-serif" } } } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { color: chartTextColor }, grid: { color: chartGridColor } },
+                    x: { ticks: { color: chartTextColor }, grid: { color: 'transparent' } }
+                }
+            }
+        });
+
+        // 2. Accuracy Gauge
+        const accuracyGaugeCtx = document.getElementById('accuracyGauge').getContext('2d');
+        new Chart(accuracyGaugeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Accepted', 'Overridden'],
+                datasets: [{
+                    data: [96.5, 3.5],
+                    backgroundColor: [primaryOrange, '#d1d5db'],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 4, circumference: 180, rotation: 270,
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { display: false }, tooltip: { enabled: true } } },
+            plugins: [{
+                id: 'doughnut-center-text',
+                afterDraw: (chart) => {
+                    let ctx = chart.ctx;
+                    let centerX = (chart.chartArea.left + chart.chartArea.right) / 2;
+                    let centerY = (chart.chartArea.top + chart.chartArea.bottom) / 1.5;
+                    ctx.save();
+                    ctx.font = `bold 24px ${getComputedStyle(document.body).getPropertyValue('--font-primary')}`;
+                    ctx.fillStyle = primaryOrange;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('96.5%', centerX, centerY);
+                    
+                    ctx.font = `500 12px ${getComputedStyle(document.body).getPropertyValue('--font-primary')}`;
+                    ctx.fillStyle = chartTextColor;
+                    ctx.fillText('Accepted', centerX, centerY + 25);
+                    ctx.restore();
+                }
+            }]
+        });
+
+        // 3. Batch Confidence Chart
+        const batchConfidenceCtx = document.getElementById('batchConfidenceChart').getContext('2d');
+        new Chart(batchConfidenceCtx, {
+            type: 'bar',
+            data: {
+                labels: ['<70%', '70-85%', '85-95%', '>95%'],
+                datasets: [{
+                    label: 'Number of Records',
+                    data: [5, 23, 40, 32],
+                    backgroundColor: [ '#ef4444', '#f59e0b', accentBlue, primaryOrange ],
+                    borderWidth: 0, barPercentage: 0.8, categoryPercentage: 0.8,
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: true } },
+                scales: {
+                    y: { display: false, beginAtZero: true, },
+                    x: { ticks: { color: chartTextColor, font: { size: 10, family: "'Calibri', sans-serif" } }, grid: { display: false } }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
