@@ -141,10 +141,9 @@
                 </div>
 
                 <!-- Dashboard Content -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    
-                    <!-- Left Column -->
-                    <div class="flex flex-col gap-6">
+                <div class="grid grid-cols-1 gap-y-6">
+                    <!-- Top Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="card">
                             <h2 class="font-poppins text-lg text-text-black">Data Stewardship Delta (Latest Refresh)</h2>
                             <div class="grid grid-cols-3 gap-4 mt-4 text-center">
@@ -173,14 +172,6 @@
                             </div>
                         </div>
                         <div class="card">
-                             <h2 class="font-poppins text-lg text-text-black">System Delta Overview (WoW)</h2>
-                             <div class="h-64 mt-4"><canvas id="deltaCountChart"></canvas></div>
-                        </div>
-                    </div>
-
-                    <!-- Right Column -->
-                    <div class="flex flex-col gap-6">
-                        <div class="card">
                             <h2 class="font-poppins text-lg text-text-black">Data Stewardship Queue (Till Date)</h2>
                              <div class="grid grid-cols-3 gap-4 mt-4 text-center">
                                 <div>
@@ -207,11 +198,18 @@
                                 </div>
                             </div>
                         </div>
-                         <div class="card">
+                    </div>
+                    <!-- Bottom Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card flex flex-col">
+                             <h2 class="font-poppins text-lg text-text-black">System Delta Overview (WoW)</h2>
+                             <div class="mt-4 flex-grow"><canvas id="deltaCountChart"></canvas></div>
+                        </div>
+                        <div class="card flex flex-col">
                             <h2 class="font-poppins text-lg text-text-black">Stewardship Progress Overview</h2>
-                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
-                                <div class="h-48"><canvas id="progressOverallChart"></canvas></div>
-                                <div class="h-48">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4 flex-grow">
+                                <div class="min-h-[250px]"><canvas id="progressOverallChart"></canvas></div>
+                                <div>
                                     <h3 class="font-poppins text-sm text-center mb-2">Progress Per Week (Current User Only)</h3>
                                      <table class="w-full text-xs text-center">
                                         <thead class="bg-gray-100">
